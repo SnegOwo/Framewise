@@ -103,6 +103,15 @@ timeline, one heatmap, and reports you can export without an account.
 
 ## Screenshots
 
+### With a custom theme
+
+<p align="center">
+  <img src="docs/screenshots/dark-1200x840-dashboard-custom.png" width="49%" alt="Framewise dashboard with a custom photo background, a custom accent colour and panel shadows" />
+  <img src="docs/screenshots/dark-1200x840-appearance.png" width="49%" alt="The custom theme panel: accent and background pickers, the drop shadow slider, and per-window backdrop controls with framing, dim and effect sliders" />
+</p>
+
+### Out of the box
+
 <p align="center">
   <img src="docs/screenshots/light-1200x840-dashboard.png" width="49%" alt="Framewise dashboard in light mode" />
   <img src="docs/screenshots/dark-1200x840-projects.png" width="49%" alt="Framewise projects with client colors and weekly progress" />
