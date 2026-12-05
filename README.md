@@ -35,7 +35,7 @@ your machine, and stays out of the edit.
 
 **[Watch the 26-second launch film on YouTube](https://youtu.be/F-OgFYTikhQ)**
 
-> **Status:** Framewise 1.0 is available for Windows 10/11. Open source under MIT.
+> **Status:** Framewise 1.1 is available for Windows 10/11. Open source under MIT.
 > No telemetry, no accounts. The only optional network request is a monthly update
 > check, off by default.
 
@@ -96,6 +96,10 @@ timeline, one heatmap, and reports you can export without an account.
   or skip everything to the defaults.
 - **A real theme switch.** Dark and light with a circular reveal from the top-right,
   animated sun/moon glyphs, and a reduced-motion fallback.
+- **Make it yours.** Layer your own accent and background over dark and light, put an
+  image, GIF or video behind the main window and a different one behind the mini
+  timer, then tune dim, blur, glass and dithering. Animated backdrops stop decoding
+  when the window loses focus, and the frame rate can be capped.
 
 ## Screenshots
 
@@ -116,16 +120,16 @@ timeline, one heatmap, and reports you can export without an account.
 
 ## Download
 
-Framewise 1.0 is available for Windows 10/11 from
+Framewise 1.1 is available for Windows 10/11 from
 [GitHub Releases](https://github.com/SnegOwo/Framewise/releases/latest):
 
-- **Installer** — `Framewise_1.0.5_x64-setup.exe`
-- **Portable** — `Framewise_1.0.5_x64_portable.zip`
+- **Installer** — `Framewise_1.1.0_x64-setup.exe`
+- **Portable** — `Framewise_1.1.0_x64_portable.zip`
 
 The portable zip contains:
 
 ```
-Framewise_1.0.5_x64_portable/
+Framewise_1.1.0_x64_portable/
 ├── framewise.exe
 ├── framewise.portable
 └── README.txt
@@ -226,12 +230,20 @@ overlapping labels.
 inline, edit or delete on hover, or add a manual session from the dock.
 
 **Settings.** Autosaving rows, a step-away pause toggle with a timeout stepper,
-segmented theme and date format controls, native `.exe` pickers for the Adobe and ignore
+segmented theme and date format controls, a custom theme panel with colour pickers and
+per-window backdrop controls, native `.exe` pickers for the Adobe and ignore
 lists, a scan for installed Adobe apps, a sound toggle, and a switch for counting only
 focus time toward goals.
 
 **Theme.** Dark and light with a circular reveal from the top-right. Motion is
 transform/opacity only and respects `prefers-reduced-motion`.
+
+**Custom theme.** Layer your own accent and background over either theme; surfaces,
+borders and text are derived from the background you pick, so contrast holds. Put an
+image, GIF or video behind the main window and a separate one behind the mini timer.
+Dim, blur, glass and dithering control how much of it shows through, and a drop shadow
+can lift the app's own panels off it. Backdrop files are copied into Framewise's data
+folder, the webview can only read that folder, and nothing is uploaded.
 
 ## Keyboard
 
@@ -272,13 +284,15 @@ src/
   app.css                    design tokens, light/dark themes, components
   lib/
     api.ts                   typed Tauri command wrappers
+    color.ts                 colour maths for custom palettes
     stores.ts                bootstrap, status, toasts, app inspection
     format.ts                local dates, durations, app names
     router.ts                pages and cross-page filters
     export.ts                CSV/JSON/Markdown export
-    theme.ts                 dark, light, circular reveal
+    theme.ts                 dark, light, custom colours, circular reveal
+    media.ts                 backdrop weight, limits and warnings
     celebration.ts           goal reward state
-    components/              dock, charts, heatmap, timeline, mini, reward
+    components/              dock, charts, heatmap, timeline, mini, backdrop, reward
     pages/                   Dashboard, Projects, Reports, Sessions, Settings
 src-tauri/
   src/
@@ -287,6 +301,8 @@ src-tauri/
     tracker.rs               polling engine and attribution rules
     db.rs                    schema, sessions, focus tools, reports, goals, backup/import
     commands.rs              IPC commands
+    appearance.rs            custom colours, motion and effect limits
+    media.rs                 backdrop import, validation and asset scope
     winapi.rs                foreground window, idle, lock, app paths, CPU
     timeutil.rs              local day, midnight and week helpers
     goals.rs                 goal progress and streaks
@@ -298,7 +314,8 @@ src-tauri/
 
 The backend keeps **44 unit tests** covering midnight splitting, multi-day intervals,
 idle cutoff, sleep gap detection, Adobe attribution, focus tools, ignored apps, goal
-progress and streaks, report grouping, CSV escaping and reassignment.
+progress and streaks, report grouping, CSV escaping and reassignment, plus colour
+normalisation, backdrop validation and media-folder path containment.
 
 ## Contributing
 
