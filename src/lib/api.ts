@@ -1,12 +1,15 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
+  Appearance,
   AppDetails,
   AppSettingsUpdate,
   AppTotal,
+  BackdropSlot,
   Bootstrap,
   DetectedApp,
   Goal,
   HeatmapCell,
+  MediaConfig,
   Project,
   ProjectDetail,
   Report,
@@ -51,6 +54,12 @@ export const api = {
     invoke<Settings>("update_settings", { update }),
   replaceAppList: (kind: "ignore" | "adobe", apps: string[]) =>
     invoke<void>("replace_app_list", { kind, apps }),
+
+  updateAppearance: (appearance: Appearance) =>
+    invoke<Settings>("update_appearance", { appearance }),
+  importMedia: (slot: BackdropSlot, source: string) =>
+    invoke<MediaConfig>("import_media", { slot, source }),
+  removeMedia: (slot: BackdropSlot) => invoke<MediaConfig>("remove_media", { slot }),
 
   goals: () => invoke<Goal[]>("list_goals"),
   createGoal: (

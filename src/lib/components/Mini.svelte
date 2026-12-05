@@ -3,7 +3,8 @@
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { LogicalPosition, LogicalSize } from "@tauri-apps/api/dpi";
   import Icon from "./Icon.svelte";
-  import { activeProject, status, togglePaused } from "../stores";
+  import Backdrop from "./Backdrop.svelte";
+  import { activeProject, boot, miniBackdropConfig, status, togglePaused } from "../stores";
   import { api } from "../api";
   import { appLabel, formatDuration, formatHMS } from "../format";
 
@@ -39,6 +40,7 @@
       !!$status.currentApp,
   );
   let today = $derived($status?.todaySeconds ?? 0);
+  let miniBackdrop = $derived($miniBackdropConfig);
 
   $effect(() => {
     const id = window.setInterval(() => {
@@ -188,7 +190,15 @@
   }}
 />
 
-<div class="mini" class:closing class:compact>
+<div class="mini" class:closing class:compact class:has-media={!!miniBackdrop?.path}>
+  {#if miniBackdrop?.path && $boot}
+    <Backdrop
+      config={miniBackdrop}
+      motion={$boot.settings.appearance.mediaMotion}
+      maxFps={$boot.settings.appearance.mediaMaxFps}
+      scrim={false}
+    />
+  {/if}
   <div class="drag" data-tauri-drag-region={pinned ? "" : undefined}></div>
 
   <div class="top">
@@ -291,6 +301,18 @@
 
   .mini.closing {
     animation: mini-out 180ms ease-in both;
+  }
+
+  /* The backdrop paints inside the window, so the text and controls need to
+     sit above it. */
+  .mini.has-media {
+    background: transparent;
+  }
+
+  .mini > .top,
+  .mini > .body {
+    position: relative;
+    z-index: 1;
   }
 
   /* Time-only mode: below 280×108 the timer sheds everything except the

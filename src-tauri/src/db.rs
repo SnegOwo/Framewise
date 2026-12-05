@@ -101,6 +101,24 @@ impl Db {
         read_settings(&self.lock(), &self.path.to_string_lossy(), version)
     }
 
+    /// Folder that holds the database and the imported backdrop files.
+    pub fn data_dir(&self) -> PathBuf {
+        self.path
+            .parent()
+            .map(|parent| parent.to_path_buf())
+            .unwrap_or_else(|| self.path.clone())
+    }
+
+    pub fn appearance(&self) -> Result<Appearance> {
+        let conn = self.lock();
+        let data_dir = self.data_dir();
+        Ok(read_appearance(&conn, &data_dir))
+    }
+
+    pub fn write_appearance(&self, appearance: &Appearance) -> Result<()> {
+        write_appearance(&self.lock(), appearance)
+    }
+
     pub fn active_project_id(&self) -> Option<i64> {
         setting_i64(&self.lock(), "active_project_id")
     }
@@ -695,6 +713,10 @@ pub fn setting_i64(conn: &Connection, key: &str) -> Option<i64> {
 
 pub fn read_settings(conn: &Connection, data_path: &str, version: &str) -> Result<Settings> {
     let active_project_id = setting_i64(conn, "active_project_id");
+    let data_dir = Path::new(data_path)
+        .parent()
+        .map(|parent| parent.to_path_buf())
+        .unwrap_or_else(|| PathBuf::from("."));
     Ok(Settings {
         theme: get_setting(conn, "theme").unwrap_or_else(|| "dark".into()),
         auto_pause_idle: setting_bool(conn, "auto_pause_idle", true),
@@ -708,12 +730,147 @@ pub fn read_settings(conn: &Connection, data_path: &str, version: &str) -> Resul
         goals_focus_only: setting_bool(conn, "goals_focus_only", true),
         onboarding_complete: setting_bool(conn, "onboarding_complete", false),
         auto_update_check: setting_bool(conn, "auto_update_check", false),
+        appearance: read_appearance(conn, &data_dir),
         ignore_apps: get_app_rules_conn(conn, "ignore"),
         adobe_apps: get_app_rules_conn(conn, "adobe"),
         data_path: data_path.to_string(),
         version: version.to_string(),
         portable: crate::portable::is_portable(),
     })
+}
+
+fn setting_key(slot: crate::media::Slot, suffix: &str) -> String {
+    format!("media_{}_{}", slot.key(), suffix)
+}
+
+fn read_media_config(
+    conn: &Connection,
+    data_dir: &Path,
+    slot: crate::media::Slot,
+) -> MediaConfig {
+    let file = get_setting(conn, &setting_key(slot, "file")).unwrap_or_default();
+    // The stored value is a bare file name, so moving the data folder (a
+    // portable install being relocated) keeps the backdrop working.
+    let path = crate::media::stored_path(data_dir, slot, &file);
+    let kind = get_setting(conn, &setting_key(slot, "kind"))
+        .filter(|kind| crate::media::MediaKind::parse(kind).is_some());
+    let bytes = path
+        .as_ref()
+        .and_then(|path| std::fs::metadata(path).ok())
+        .map(|metadata| metadata.len())
+        .unwrap_or(0);
+    MediaConfig {
+        path: path.map(|path| path.to_string_lossy().to_string()),
+        kind,
+        fit: crate::appearance::Fit::parse(
+            &get_setting(conn, &setting_key(slot, "fit")).unwrap_or_default(),
+        )
+        .as_str()
+        .to_string(),
+        dim: crate::appearance::clamp_dim(
+            setting_i64(conn, &setting_key(slot, "dim")).unwrap_or(0).max(0) as u32,
+        ),
+        blur: crate::appearance::clamp_blur(
+            setting_i64(conn, &setting_key(slot, "blur")).unwrap_or(0).max(0) as u32,
+        ),
+        glass: crate::appearance::clamp_glass(
+            setting_i64(conn, &setting_key(slot, "glass")).unwrap_or(0).max(0) as u32,
+        ),
+        dither: crate::appearance::clamp_dither(
+            setting_i64(conn, &setting_key(slot, "dither")).unwrap_or(0).max(0) as u32,
+        ),
+        bytes,
+    }
+}
+
+pub fn read_appearance(conn: &Connection, data_dir: &Path) -> Appearance {
+    Appearance {
+        custom_colors: setting_bool(conn, "custom_colors", false),
+        accent_color: get_setting(conn, "accent_color").unwrap_or_default(),
+        bg_color: get_setting(conn, "bg_color").unwrap_or_default(),
+        media_main: read_media_config(conn, data_dir, crate::media::Slot::Main),
+        media_mini: read_media_config(conn, data_dir, crate::media::Slot::Mini),
+        media_motion: crate::appearance::Motion::parse(
+            &get_setting(conn, "media_motion").unwrap_or_default(),
+        )
+        .as_str()
+        .to_string(),
+        media_max_fps: crate::appearance::clamp_frame_cap(
+            setting_i64(conn, "media_max_fps").unwrap_or(0).max(0) as u32,
+        ),
+        element_shadow: crate::appearance::clamp_shadow(
+            setting_i64(conn, "element_shadow").unwrap_or(0).max(0) as u32,
+        ),
+    }
+}
+
+/// Persist the parts of the appearance a user can tune freely.
+///
+/// Backdrop *files* are deliberately not written here: they only change through
+/// [`crate::media::import`] and [`crate::media::remove`], so a frontend message
+/// can never point the webview at an arbitrary file on disk.
+pub fn write_appearance(conn: &Connection, appearance: &Appearance) -> Result<()> {
+    let accent = crate::appearance::normalize_hex(&appearance.accent_color).unwrap_or_default();
+    let background = crate::appearance::normalize_hex(&appearance.bg_color).unwrap_or_default();
+
+    set_setting(conn, "custom_colors", bool_text(appearance.custom_colors))?;
+    set_setting(conn, "accent_color", &accent)?;
+    set_setting(conn, "bg_color", &background)?;
+    set_setting(
+        conn,
+        "media_motion",
+        crate::appearance::Motion::parse(&appearance.media_motion).as_str(),
+    )?;
+    set_setting(
+        conn,
+        "media_max_fps",
+        &crate::appearance::clamp_frame_cap(appearance.media_max_fps).to_string(),
+    )?;
+    set_setting(
+        conn,
+        "element_shadow",
+        &crate::appearance::clamp_shadow(appearance.element_shadow).to_string(),
+    )?;
+
+    for (slot, config) in [
+        (crate::media::Slot::Main, &appearance.media_main),
+        (crate::media::Slot::Mini, &appearance.media_mini),
+    ] {
+        set_setting(
+            conn,
+            &setting_key(slot, "fit"),
+            crate::appearance::Fit::parse(&config.fit).as_str(),
+        )?;
+        set_setting(
+            conn,
+            &setting_key(slot, "dim"),
+            &crate::appearance::clamp_dim(config.dim).to_string(),
+        )?;
+        set_setting(
+            conn,
+            &setting_key(slot, "blur"),
+            &crate::appearance::clamp_blur(config.blur).to_string(),
+        )?;
+        set_setting(
+            conn,
+            &setting_key(slot, "glass"),
+            &crate::appearance::clamp_glass(config.glass).to_string(),
+        )?;
+        set_setting(
+            conn,
+            &setting_key(slot, "dither"),
+            &crate::appearance::clamp_dither(config.dither).to_string(),
+        )?;
+    }
+    Ok(())
+}
+
+fn bool_text(value: bool) -> &'static str {
+    if value {
+        "true"
+    } else {
+        "false"
+    }
 }
 
 pub fn get_app_rules_conn(conn: &Connection, kind: &str) -> Vec<String> {

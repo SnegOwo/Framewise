@@ -111,6 +111,11 @@
   {:else if name === "minus-circle"}
     <circle cx="12" cy="12" r="8.5" />
     <path d="M8.5 12h7" />
+  {:else if name === "palette"}
+    <path d="M12 3.2a8.8 8.8 0 1 0 0 17.6h1.6a1.9 1.9 0 0 0 1.3-3.3 1.9 1.9 0 0 1 1.3-3.3h2.6A3.4 3.4 0 0 0 21.2 11 8.8 8.8 0 0 0 12 3.2Z" />
+    <circle cx="7.6" cy="11.4" r="1" fill="currentColor" stroke="none" />
+    <circle cx="10.4" cy="7.6" r="1" fill="currentColor" stroke="none" />
+    <circle cx="15.2" cy="7.9" r="1" fill="currentColor" stroke="none" />
   {:else}
     <circle cx="12" cy="12" r="8" />
   {/if}

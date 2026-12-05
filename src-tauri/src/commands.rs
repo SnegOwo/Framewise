@@ -8,6 +8,7 @@ use tauri_plugin_autostart::ManagerExt;
 use crate::db::is_adobe_name;
 use crate::export;
 use crate::goals;
+use crate::media::{self, Slot};
 use crate::models::*;
 use crate::state::{AppState, VERSION};
 use crate::timeutil::{shift_day, today_str, week_bounds};
@@ -386,6 +387,95 @@ pub fn replace_app_list(
     let _ = tray::refresh(&app);
     emit_state(&app);
     Ok(())
+}
+
+/// Colours, backdrop framing and motion. Backdrop *files* are handled by
+/// `import_media` / `remove_media` so this command can never move a path.
+#[tauri::command]
+pub fn update_appearance(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    appearance: Appearance,
+) -> Result<Settings, String> {
+    state.db.write_appearance(&appearance).map_err(e)?;
+    emit_state(&app);
+    state.db.settings(VERSION).map_err(e)
+}
+
+fn slot_config(appearance: &Appearance, slot: Slot) -> MediaConfig {
+    match slot {
+        Slot::Main => appearance.media_main.clone(),
+        Slot::Mini => appearance.media_mini.clone(),
+    }
+}
+
+fn setting_key(slot: Slot, suffix: &str) -> String {
+    format!("media_{}_{}", slot.key(), suffix)
+}
+
+#[tauri::command]
+pub fn import_media(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    slot: String,
+    source: String,
+) -> Result<MediaConfig, String> {
+    let slot = Slot::parse(&slot).ok_or_else(|| "Unknown backdrop slot.".to_string())?;
+    let revision_key = setting_key(slot, "revision");
+    let revision = state
+        .db
+        .setting(&revision_key)
+        .and_then(|value| value.parse::<u32>().ok())
+        .unwrap_or(0)
+        .wrapping_add(1);
+
+    let imported = media::import(state.db.data_dir().as_path(), slot, PathBuf::from(&source).as_path(), revision)
+        .map_err(e)?;
+    let Some(file_name) = imported
+        .path
+        .file_name()
+        .map(|name| name.to_string_lossy().to_string())
+    else {
+        return Err("Could not name the backdrop file.".into());
+    };
+
+    state
+        .db
+        .set_setting(&setting_key(slot, "file"), &file_name)
+        .map_err(e)?;
+    state
+        .db
+        .set_setting(&setting_key(slot, "kind"), imported.kind.as_str())
+        .map_err(e)?;
+    state
+        .db
+        .set_setting(&revision_key, &revision.to_string())
+        .map_err(e)?;
+
+    emit_state(&app);
+    let appearance = state.db.appearance().map_err(e)?;
+    Ok(slot_config(&appearance, slot))
+}
+
+#[tauri::command]
+pub fn remove_media(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    slot: String,
+) -> Result<MediaConfig, String> {
+    let slot = Slot::parse(&slot).ok_or_else(|| "Unknown backdrop slot.".to_string())?;
+    media::remove(state.db.data_dir().as_path(), slot).map_err(e)?;
+    state
+        .db
+        .set_setting(&setting_key(slot, "file"), "")
+        .map_err(e)?;
+    state
+        .db
+        .set_setting(&setting_key(slot, "kind"), "")
+        .map_err(e)?;
+    emit_state(&app);
+    let appearance = state.db.appearance().map_err(e)?;
+    Ok(slot_config(&appearance, slot))
 }
 
 #[tauri::command]

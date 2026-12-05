@@ -258,7 +258,7 @@ Checks:
 npm run check          # svelte-check / TypeScript / a11y
 npm run build          # Vite production build
 npm run audit:offline  # fails on any remote asset or endpoint
-cargo test --lib       # 34 backend tests
+cargo test --lib       # 44 backend tests
 cargo check            # backend type check
 ```
 
@@ -296,7 +296,7 @@ src-tauri/
 
 ## Tests
 
-The backend keeps **34 unit tests** covering midnight splitting, multi-day intervals,
+The backend keeps **44 unit tests** covering midnight splitting, multi-day intervals,
 idle cutoff, sleep gap detection, Adobe attribution, focus tools, ignored apps, goal
 progress and streaks, report grouping, CSV escaping and reassignment.
 

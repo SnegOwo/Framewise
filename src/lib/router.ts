@@ -25,6 +25,16 @@ export const newProjectSignal = writable(initialNewProject ? 1 : 0);
 export const sessionsDay = writable<string | null>(null);
 export const sessionsProject = writable<number | null>(null);
 
+/** Bumped when something asks for the custom theme panel specifically, so the
+ *  Settings page can scroll to it instead of dropping the user at the top. */
+export const appearanceSignal = writable(0);
+
+export function openAppearance() {
+  page.set("settings");
+  commandOpen.set(false);
+  appearanceSignal.update((count) => count + 1);
+}
+
 export function navigate(next: Page) {
   page.set(next);
   commandOpen.set(false);

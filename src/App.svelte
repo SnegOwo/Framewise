@@ -11,6 +11,7 @@
   import Toasts from "./lib/components/Toasts.svelte";
   import Mini from "./lib/components/Mini.svelte";
   import AppInfo from "./lib/components/AppInfo.svelte";
+  import Backdrop from "./lib/components/Backdrop.svelte";
   import Celebration from "./lib/components/Celebration.svelte";
   import ProjectToolsDialog from "./lib/components/ProjectToolsDialog.svelte";
   import Onboarding from "./lib/components/Onboarding.svelte";
@@ -35,12 +36,13 @@
     goalSeconds,
     loadBootstrap,
     loading,
+    mainBackdropConfig,
     refreshStatus,
     status,
     toast,
   } from "./lib/stores";
   import { errMessage } from "./lib/api";
-  import { applyTheme, watchSystemTheme, type ThemeSetting } from "./lib/theme";
+  import { applyAppearance, applyTheme, watchSystemTheme, type ThemeSetting } from "./lib/theme";
   import { motionDuration } from "./lib/motion";
   import { celebrate } from "./lib/celebration";
   import { formatDuration } from "./lib/format";
@@ -66,6 +68,16 @@
     bootTheme = setting;
     applyTheme(setting, false);
   });
+
+  // Custom colours ride on top of whichever theme is active, so they are
+  // re-applied whenever the palette or the theme setting changes.
+  $effect(() => {
+    const settings = $boot?.settings;
+    if (!settings) return;
+    applyAppearance(settings.appearance, settings.theme as ThemeSetting);
+  });
+
+  let mainBackdrop = $derived($mainBackdropConfig);
 
   async function maybeCheckUpdates() {
     if (isMini || updateCheckStarted) return;
@@ -280,7 +292,14 @@
 {:else if isMini}
   <Mini />
 {:else}
-  <div class="app">
+  <div class="app" class:has-backdrop={!!mainBackdrop?.path}>
+    {#if mainBackdrop?.path && $boot}
+      <Backdrop
+        config={mainBackdrop}
+        motion={$boot.settings.appearance.mediaMotion}
+        maxFps={$boot.settings.appearance.mediaMaxFps}
+      />
+    {/if}
     <TopBar />
 
     <div class="scroll">
@@ -352,6 +371,16 @@
         color-mix(in srgb, var(--text) 2%, transparent) 3px 4px
       );
     opacity: 0.7;
+  }
+
+  /* A bitmap texture over moving video is pure cost, and the backdrop
+     already owns the background. */
+  .app.has-backdrop {
+    background: transparent;
+  }
+
+  .app.has-backdrop::before {
+    display: none;
   }
 
   .scroll {
