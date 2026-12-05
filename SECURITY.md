@@ -8,7 +8,7 @@ off unless enabled, and only fetches GitHub release metadata.
 
 | Version | Supported |
 | --- | --- |
-| 1.0.x | Yes |
+| 1.1.x | Yes |
 
 ## Reporting a vulnerability
 
@@ -29,6 +29,7 @@ Areas worth reviewing:
 - SQLite import/backup path handling
 - portable data-directory resolution
 - Tauri CSP and capability configuration
+- the asset-protocol scope granted to the backdrop media folder
 - WebView2 profile isolation
 - app-path lookup for the inspection card
 - process/permission handling in `winapi.rs`
