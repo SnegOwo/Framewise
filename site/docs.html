@@ -94,7 +94,7 @@
         </nav>
         <div class="docs-version">
           <span class="dot"></span>
-          v1.0 · available
+          v1.1 · available
         </div>
       </aside>
 
@@ -118,7 +118,7 @@
         <section id="start">
           <h2>Getting started</h2>
           <p>
-            Framewise 1.0 is available for Windows 10/11 from
+            Framewise 1.1 is available for Windows 10/11 from
             <a href="https://github.com/SnegOwo/Framewise/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a>.
             Choose the installer for a normal per-user install, or the portable zip to
             keep everything in one folder.
@@ -312,6 +312,8 @@
                 <tr><td>Launch at login</td><td>Starts Framewise when you sign in. Off by default.</td></tr>
                 <tr><td>Monthly update check</td><td>Opt-in. Asks GitHub for a new installer once every 30 days. Off by default; installer build only.</td></tr>
                 <tr><td>Theme</td><td>Dark, light or follow Windows.</td></tr>
+                <tr><td>Custom theme</td><td>Your own accent and background, plus an image, GIF or video behind the main window and the mini timer.</td></tr>
+                <tr><td>Drop shadow on elements</td><td>Lifts cards and settings panels off a busy backdrop.</td></tr>
                 <tr><td>Date format</td><td>English dates or the system format.</td></tr>
                 <tr><td>Adobe apps</td><td>Adobe executables that always credit the active project. Scan the PC or add <code>.exe</code> files manually.</td></tr>
                 <tr><td>Ignored apps</td><td>Executables that are never tracked.</td></tr>
@@ -325,6 +327,22 @@
             installed versions and ignores helper executables, so only the main apps are
             added.
           </p>
+
+          <h3>Custom theme</h3>
+          <p>
+            Appearance settings take you past dark and light. Pick your own accent and
+            background and they are layered over the theme you chose; surfaces, borders
+            and text are worked out from the background, so contrast holds either way.
+            The heatmap follows your accent.
+          </p>
+          <ul class="docs-list">
+            <li>Put an image, GIF or video behind the main window, and a separate one behind the mini timer. Each has its own framing.</li>
+            <li><strong>Dim</strong> fades the backdrop towards your background colour rather than black, which is what keeps text readable. Blur, glass and dithering change how it reads.</li>
+            <li><strong>Look</strong> presets — Subtle, Balanced and Bold — set those four at once, and every slider previews while you drag it.</li>
+            <li>Animated backdrops stop decoding whenever Framewise is not in front, and the frame rate can be capped to 60, 30 or 24 fps.</li>
+            <li>Backdrops are limited to 40 MB for images and 300 MB for video, with a warning when a file is heavy for its size.</li>
+            <li>Framewise keeps its own copy inside its data folder and the app is only allowed to read that folder. Nothing is uploaded.</li>
+          </ul>
         </section>
 
         <section id="keyboard">
@@ -448,7 +466,7 @@ cargo check</code></pre>
           <img src="assets/logo.png" width="22" height="22" alt="" />
           <span>Framewise</span>
         </a>
-        <span>Documentation · v1.0</span>
+        <span>Documentation · v1.1</span>
         <a class="footer-link" href="index.html">Back to site</a>
         <a class="footer-link" href="https://github.com/SnegOwo/Framewise" target="_blank" rel="noreferrer">GitHub ↗</a>
         <span>Made by Sneg HQ · MIT · <span id="year">2026</span></span>
