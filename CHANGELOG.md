@@ -5,6 +5,19 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-05
+
+### Changed
+
+- **Rotated the update signing key.** The private key for 1.0.x and 1.1.0 was
+  lost, so those builds can no longer verify an update package. Install 1.1.1
+  once by hand; in-app updates work normally from this version onward.
+
+### Notes
+
+- Everything else is identical to 1.1.0: custom colours, per-window backdrops,
+  the backdrop effects and the appearance panel.
+
 ## [1.1.0] - 2026-12-05
 
 ### Added
@@ -59,5 +72,6 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   disk becomes readable from the UI.
 - No new network access. The offline audit still passes.
 
-[Unreleased]: https://github.com/SnegOwo/Framewise/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/SnegOwo/Framewise/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/SnegOwo/Framewise/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/SnegOwo/Framewise/compare/v1.0.5...v1.1.0
