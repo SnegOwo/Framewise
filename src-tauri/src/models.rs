@@ -87,6 +87,78 @@ pub struct DetectedApp {
     pub path: String,
 }
 
+/// Backdrop attached to one window.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MediaConfig {
+    /// Absolute path of the copy inside the media folder. `None` means no backdrop.
+    pub path: Option<String>,
+    /// `image` or `video`, kept next to the path so the UI never guesses.
+    pub kind: Option<String>,
+    /// `cover` or `contain`.
+    pub fit: String,
+    /// Darkening overlay, 0-90 percent.
+    pub dim: u32,
+    /// Blur radius in CSS pixels, 0-24.
+    pub blur: u32,
+    /// Frosted-glass strength in CSS pixels, 0-24. 0 disables the glass layer.
+    pub glass: u32,
+    /// Dither pattern strength, 0-100 percent. 0 disables the pattern.
+    pub dither: u32,
+    /// Size of the stored copy, so the UI can warn about heavy files.
+    pub bytes: u64,
+}
+
+impl Default for MediaConfig {
+    fn default() -> Self {
+        Self {
+            path: None,
+            kind: None,
+            fit: "cover".into(),
+            dim: 0,
+            blur: 0,
+            glass: 0,
+            dither: 0,
+            bytes: 0,
+        }
+    }
+}
+
+/// Everything the custom theme panel owns.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Appearance {
+    /// When false the accent and background below are ignored and the theme wins.
+    pub custom_colors: bool,
+    /// `#rrggbb`, or empty for "use the theme colour".
+    pub accent_color: String,
+    /// `#rrggbb`, or empty for "use the theme background".
+    pub bg_color: String,
+    pub media_main: MediaConfig,
+    pub media_mini: MediaConfig,
+    /// `full`, `balanced` or `static`.
+    pub media_motion: String,
+    /// Frame cap for animated images. 0 means unlimited.
+    pub media_max_fps: u32,
+    /// Drop shadow under the app's panels, 0-100. 0 disables it.
+    pub element_shadow: u32,
+}
+
+impl Default for Appearance {
+    fn default() -> Self {
+        Self {
+            custom_colors: false,
+            accent_color: String::new(),
+            bg_color: String::new(),
+            media_main: MediaConfig::default(),
+            media_mini: MediaConfig::default(),
+            media_motion: "balanced".into(),
+            media_max_fps: 0,
+            element_shadow: 0,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
@@ -102,6 +174,7 @@ pub struct Settings {
     pub goals_focus_only: bool,
     pub onboarding_complete: bool,
     pub auto_update_check: bool,
+    pub appearance: Appearance,
     pub ignore_apps: Vec<String>,
     pub adobe_apps: Vec<String>,
     pub data_path: String,

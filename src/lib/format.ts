@@ -137,6 +137,20 @@ export function formatMinutes(minutes: number): string {
   return `${Math.round(minutes)} min`;
 }
 
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 KB";
+  const units = [
+    { limit: 1024 ** 3, suffix: "GB" },
+    { limit: 1024 ** 2, suffix: "MB" },
+  ];
+  for (const unit of units) {
+    if (bytes >= unit.limit) {
+      return `${(bytes / unit.limit).toFixed(1)} ${unit.suffix}`;
+    }
+  }
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
 export function formatDateLong(day: string): string {
   return parseDay(day).toLocaleDateString(dateLocale(), {
     weekday: "long",

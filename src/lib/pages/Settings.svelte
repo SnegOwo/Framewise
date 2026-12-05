@@ -18,6 +18,7 @@
   import Rule from "../components/Rule.svelte";
   import Segmented from "../components/Segmented.svelte";
   import AppIcon from "../components/AppIcon.svelte";
+  import AppearancePanel from "../components/AppearancePanel.svelte";
 
   let idleMinutes = $derived($boot?.settings.idleMinutes ?? 3);
   let autoPauseIdle = $derived($boot?.settings.autoPauseIdle ?? true);
@@ -343,6 +344,8 @@
     </div>
   </section>
 
+  <AppearancePanel />
+
   <section class="group">
     <Rule />
     <div class="eyebrow group-label">Adobe apps</div>
@@ -465,57 +468,6 @@
 <style>
   .page-head {
     padding-top: 64px;
-  }
-
-  .group {
-    margin-top: 44px;
-  }
-
-  .group-label {
-    margin: 18px 0 6px;
-  }
-
-  .setting-note {
-    margin: 0 0 14px;
-    color: var(--muted);
-    font-size: 13px;
-  }
-
-  .setting-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    min-height: 62px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--border-subtle);
-  }
-
-  .setting-row:last-child {
-    border-bottom: 0;
-  }
-
-  .setting-row.disabled {
-    opacity: 0.55;
-  }
-
-  .setting-text {
-    min-width: 0;
-  }
-
-  .setting-name {
-    font-size: 15px;
-  }
-
-  .setting-help {
-    margin-top: 2px;
-    color: var(--muted);
-    font-size: 12.5px;
-  }
-
-  .setting-help.path {
-    font-variant-numeric: tabular-nums;
-    word-break: break-all;
   }
 
   .button-pair {

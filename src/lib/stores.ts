@@ -2,8 +2,10 @@ import { derived, get, writable } from "svelte/store";
 import { api, errMessage } from "./api";
 import { todayStr } from "./format";
 import type {
+  BackdropSlot,
   Bootstrap,
   Goal,
+  MediaConfig,
   Project,
   Status,
   Toast,
@@ -22,9 +24,7 @@ export function showAppInfo(app: string) {
   appInfo.set(app);
 }
 
-export const projectSetup = writable<{ project: Project; isNew: boolean } | null>(null);
-
-export function openProjectSetup(project: Project, isNew = false) {
+export const projectSetup = writable<{ project: Project; isNew: boolean } | null>(null);export function openProjectSetup(project: Project, isNew = false) {
   projectSetup.set({ project, isNew });
 }
 
@@ -40,6 +40,45 @@ export const archivedProjects = derived(projects, ($projects) =>
   $projects.filter((project) => project.archived),
 );
 export const settings = derived(boot, ($boot) => $boot?.settings ?? null);
+
+/**
+ * Live backdrop tweaks made while a slider is being dragged.
+ *
+ * Saving on every `input` event would hammer the database and reload the whole
+ * bootstrap; instead the in-progress values live here and the windows read the
+ * merged result. `change` (drag end) persists and clears them.
+ */
+export const mediaPreview = writable<{
+  main: Partial<MediaConfig> | null;
+  mini: Partial<MediaConfig> | null;
+}>({ main: null, mini: null });
+
+export function previewMediaConfig(slot: BackdropSlot, patch: Partial<MediaConfig>) {
+  mediaPreview.update((current) => ({
+    ...current,
+    [slot]: { ...(current[slot] ?? {}), ...patch },
+  }));
+}
+
+export function clearMediaPreview(slot: BackdropSlot) {
+  mediaPreview.update((current) => ({ ...current, [slot]: null }));
+}
+
+function mergeBackdrop(
+  base: MediaConfig | null | undefined,
+  patch: Partial<MediaConfig> | null,
+): MediaConfig | null {
+  if (!base) return null;
+  return patch ? { ...base, ...patch } : base;
+}
+
+export const mainBackdropConfig = derived([boot, mediaPreview], ([$boot, $preview]) =>
+  mergeBackdrop($boot?.settings.appearance.mediaMain, $preview.main),
+);
+
+export const miniBackdropConfig = derived([boot, mediaPreview], ([$boot, $preview]) =>
+  mergeBackdrop($boot?.settings.appearance.mediaMini, $preview.mini),
+);
 export const goals = derived(boot, ($boot) => $boot?.goals ?? []);
 export const today = derived(boot, ($boot) => $boot?.today ?? todayStr());
 export const streakDays = derived(boot, ($boot) => $boot?.streakDays ?? 0);

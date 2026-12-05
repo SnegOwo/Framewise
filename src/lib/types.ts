@@ -55,6 +55,45 @@ export interface GoalProgress {
   reached: boolean;
 }
 
+export type MediaFit = "cover" | "contain";
+export type MediaKind = "image" | "video";
+export type MediaMotion = "full" | "balanced" | "static";
+export type BackdropSlot = "main" | "mini";
+
+/** Backdrop attached to one window. */
+export interface MediaConfig {
+  /** Absolute path of the copy inside Framewise's media folder. */
+  path: string | null;
+  kind: MediaKind | null;
+  fit: MediaFit;
+  /** Darkening overlay, percent. */
+  dim: number;
+  /** Blur radius in CSS pixels. */
+  blur: number;
+  /** Frosted-glass strength in CSS pixels; 0 disables the glass layer. */
+  glass: number;
+  /** Dither pattern strength, percent; 0 disables the pattern. */
+  dither: number;
+  /** Size of the stored copy in bytes. */
+  bytes: number;
+}
+
+/** Everything the custom theme panel owns. */
+export interface Appearance {
+  customColors: boolean;
+  /** `#rrggbb`, or empty for "use the theme colour". */
+  accentColor: string;
+  /** `#rrggbb`, or empty for "use the theme background". */
+  bgColor: string;
+  mediaMain: MediaConfig;
+  mediaMini: MediaConfig;
+  mediaMotion: MediaMotion;
+  /** Frame cap for animated images. 0 means unlimited. */
+  mediaMaxFps: number;
+  /** Drop shadow under the app's panels, 0-100. 0 disables it. */
+  elementShadow: number;
+}
+
 export interface Settings {
   theme: "dark" | "light" | "system";
   autoPauseIdle: boolean;
@@ -68,6 +107,7 @@ export interface Settings {
   goalsFocusOnly: boolean;
   onboardingComplete: boolean;
   autoUpdateCheck: boolean;
+  appearance: Appearance;
   ignoreApps: string[];
   adobeApps: string[];
   dataPath: string;

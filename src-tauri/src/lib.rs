@@ -1,8 +1,10 @@
 mod adobe_scan;
+mod appearance;
 mod commands;
 mod db;
 mod export;
 mod goals;
+mod media;
 mod models;
 mod portable;
 mod state;
@@ -216,6 +218,14 @@ pub fn run() {
         .setup(|app| {
             let data_dir = portable::data_dir(app.path().app_data_dir()?);
             std::fs::create_dir_all(&data_dir)?;
+            // The webview reaches user backdrops through the asset protocol.
+            // Granting it exactly one folder keeps every other file on disk
+            // unreadable from the UI.
+            let media_dir = media::media_dir(&data_dir);
+            std::fs::create_dir_all(&media_dir)?;
+            if let Err(error) = app.asset_protocol_scope().allow_directory(&media_dir, false) {
+                eprintln!("framewise: could not scope the media folder: {error}");
+            }
             let db = Db::open(data_dir.join("framewise.sqlite3"))?;
             let launch_at_login = db.setting("launch_at_login").as_deref() == Some("true");
             app.manage(AppState::new(db));
@@ -256,6 +266,9 @@ pub fn run() {
             commands::get_settings,
             commands::update_settings,
             commands::replace_app_list,
+            commands::update_appearance,
+            commands::import_media,
+            commands::remove_media,
             commands::list_goals,
             commands::create_goal,
             commands::update_goal,

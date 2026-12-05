@@ -2,7 +2,7 @@
   import { tick } from "svelte";
   import Logo from "./Logo.svelte";
   import Icon from "./Icon.svelte";
-  import { PAGES, navigate, page } from "../router";
+  import { PAGES, navigate, openAppearance, page } from "../router";
   import { boot, loadBootstrap, toast } from "../stores";
   import { api, errMessage } from "../api";
   import { applyTheme, type ThemeSetting } from "../theme";
@@ -13,6 +13,9 @@
 
   let theme = $derived(($boot?.settings.theme ?? "dark") as ThemeSetting);
   let isLight = $derived(theme === "light");
+  // With a custom palette active, toggling light/dark is no longer the useful
+  // action for this button — editing the palette is.
+  let customTheme = $derived($boot?.settings.appearance.customColors ?? false);
 
   function measure() {
     if (!nav) return;
@@ -83,18 +86,33 @@
     <button
       class="theme"
       class:popping
-      onclick={toggleTheme}
-      title={isLight ? "Switch to dark" : "Switch to light"}
-      aria-label={isLight ? "Switch to dark" : "Switch to light"}
+      class:custom={customTheme}
+      onclick={customTheme ? openAppearance : toggleTheme}
+      title={customTheme
+        ? "Custom theme — open appearance settings"
+        : isLight
+          ? "Switch to dark"
+          : "Switch to light"}
+      aria-label={customTheme
+        ? "Custom theme active — open appearance settings"
+        : isLight
+          ? "Switch to dark"
+          : "Switch to light"}
     >
-      <span class="theme-icon" class:light={isLight}>
-        <span class="glyph sun">
-          <span class="ambient sun-ambient"><Icon name="sun" size={17} /></span>
+      {#if customTheme}
+        <span class="theme-icon custom">
+          <span class="ambient palette-ambient"><Icon name="palette" size={17} /></span>
         </span>
-        <span class="glyph moon">
-          <span class="ambient moon-ambient"><Icon name="moon" size={17} /></span>
+      {:else}
+        <span class="theme-icon" class:light={isLight}>
+          <span class="glyph sun">
+            <span class="ambient sun-ambient"><Icon name="sun" size={17} /></span>
+          </span>
+          <span class="glyph moon">
+            <span class="ambient moon-ambient"><Icon name="moon" size={17} /></span>
+          </span>
         </span>
-      </span>
+      {/if}
     </button>
   </div>
 </header>
@@ -247,6 +265,26 @@
     animation: moon-bob 5.5s ease-in-out infinite;
   }
 
+  /* The custom theme turns this button into a way into the palette editor, so
+     it wears the accent and treats the icon as a swatch rather than a state. */
+  .theme.custom {
+    color: var(--accent);
+  }
+
+  .palette-ambient {
+    animation: palette-wobble 7s ease-in-out infinite;
+  }
+
+  @keyframes palette-wobble {
+    0%,
+    100% {
+      transform: rotate(-8deg);
+    }
+    50% {
+      transform: rotate(8deg);
+    }
+  }
+
   @keyframes sun-turn {
     to {
       transform: rotate(360deg);
@@ -285,6 +323,7 @@
   @media (prefers-reduced-motion: reduce) {
     .sun-ambient,
     .moon-ambient,
+    .palette-ambient,
     .theme.popping .theme-icon {
       animation: none;
     }
